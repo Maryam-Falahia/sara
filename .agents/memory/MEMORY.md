@@ -1,0 +1,1 @@
+- [Verified Nourish content](verified-nourish-content.md) — reject sample/unverified catalog facts; keep recipe-only ingredients unlinked.
