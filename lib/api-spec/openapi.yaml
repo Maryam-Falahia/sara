@@ -364,6 +364,7 @@ components:
         price: { type: number }
         currency: { type: string }
         imageUrl: { type: ["string", "null"] }
+        servingSize: { type: string }
         dietaryTags:
           type: array
           items: { type: string }
@@ -373,7 +374,7 @@ components:
         fat: { type: number }
         stock: { type: integer }
         active: { type: boolean }
-      required: [id, name, category, description, price, currency, dietaryTags, calories, protein, carbs, fat, stock, active]
+      required: [id, name, category, description, price, currency, servingSize, dietaryTags, calories, protein, carbs, fat, stock, active]
     ProductInput:
       type: object
       properties:
@@ -383,6 +384,7 @@ components:
         price: { type: number, minimum: 0 }
         currency: { type: string, minLength: 3, maxLength: 3 }
         imageUrl: { type: ["string", "null"] }
+        servingSize: { type: string, minLength: 1 }
         dietaryTags:
           type: array
           items: { type: string }
@@ -392,7 +394,7 @@ components:
         fat: { type: number, minimum: 0 }
         stock: { type: integer, minimum: 0 }
         active: { type: boolean }
-      required: [name, category, description, price, currency, dietaryTags, calories, protein, carbs, fat, stock, active]
+      required: [name, category, description, price, currency, servingSize, dietaryTags, calories, protein, carbs, fat, stock, active]
     ProductUpdate:
       type: object
       properties:
@@ -402,6 +404,7 @@ components:
         price: { type: number, minimum: 0 }
         currency: { type: string, minLength: 3, maxLength: 3 }
         imageUrl: { type: ["string", "null"] }
+        servingSize: { type: string, minLength: 1 }
         dietaryTags:
           type: array
           items: { type: string }
@@ -430,6 +433,7 @@ components:
         dietType: { type: string }
         goal: { type: string }
         prepMinutes: { type: integer }
+        servings: { type: integer }
         calories: { type: integer }
         protein: { type: number }
         carbs: { type: number }
@@ -440,7 +444,7 @@ components:
         steps:
           type: array
           items: { type: string }
-      required: [id, title, description, contentType, dietType, goal, prepMinutes, calories, protein, carbs, fat, ingredients, steps]
+      required: [id, title, description, contentType, dietType, goal, prepMinutes, servings, calories, protein, carbs, fat, ingredients, steps]
     Profile:
       type: object
       properties:

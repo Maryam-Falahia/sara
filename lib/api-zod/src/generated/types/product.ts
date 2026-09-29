@@ -15,6 +15,7 @@ export interface Product {
   currency: string;
   /** @nullable */
   imageUrl?: string | null;
+  servingSize: string;
   dietaryTags: string[];
   calories: number;
   protein: number;

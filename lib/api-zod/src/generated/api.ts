@@ -33,6 +33,7 @@ export const ListProductsResponseItem = zod.object({
   "price": zod.number(),
   "currency": zod.string(),
   "imageUrl": zod.string().nullish(),
+  "servingSize": zod.string(),
   "dietaryTags": zod.array(zod.string()),
   "calories": zod.number(),
   "protein": zod.number(),
@@ -68,6 +69,7 @@ export const ListRecipesResponseItem = zod.object({
   "dietType": zod.string(),
   "goal": zod.string(),
   "prepMinutes": zod.number().int(),
+  "servings": zod.number().int(),
   "calories": zod.number().int(),
   "protein": zod.number(),
   "carbs": zod.number(),
@@ -99,6 +101,7 @@ export const GetRecipeResponse = zod.object({
   "dietType": zod.string(),
   "goal": zod.string(),
   "prepMinutes": zod.number().int(),
+  "servings": zod.number().int(),
   "calories": zod.number().int(),
   "protein": zod.number(),
   "carbs": zod.number(),
@@ -360,6 +363,7 @@ export const createProductBodyPriceMin = 0;
 export const createProductBodyCurrencyMin = 3;
 export const createProductBodyCurrencyMax = 3;
 
+
 export const createProductBodyCaloriesMin = 0;
 
 export const createProductBodyProteinMin = 0;
@@ -379,6 +383,7 @@ export const CreateProductBody = zod.object({
   "price": zod.number().min(createProductBodyPriceMin),
   "currency": zod.string().min(createProductBodyCurrencyMin).max(createProductBodyCurrencyMax),
   "imageUrl": zod.string().nullish(),
+  "servingSize": zod.string().min(1),
   "dietaryTags": zod.array(zod.string()),
   "calories": zod.number().min(createProductBodyCaloriesMin),
   "protein": zod.number().min(createProductBodyProteinMin),
@@ -396,6 +401,7 @@ export const CreateProductResponse = zod.object({
   "price": zod.number(),
   "currency": zod.string(),
   "imageUrl": zod.string().nullish(),
+  "servingSize": zod.string(),
   "dietaryTags": zod.array(zod.string()),
   "calories": zod.number(),
   "protein": zod.number(),
@@ -420,6 +426,7 @@ export const updateProductBodyPriceMin = 0;
 export const updateProductBodyCurrencyMin = 3;
 export const updateProductBodyCurrencyMax = 3;
 
+
 export const updateProductBodyCaloriesMin = 0;
 
 export const updateProductBodyProteinMin = 0;
@@ -439,6 +446,7 @@ export const UpdateProductBody = zod.object({
   "price": zod.number().min(updateProductBodyPriceMin).optional(),
   "currency": zod.string().min(updateProductBodyCurrencyMin).max(updateProductBodyCurrencyMax).optional(),
   "imageUrl": zod.string().nullish(),
+  "servingSize": zod.string().min(1).optional(),
   "dietaryTags": zod.array(zod.string()).optional(),
   "calories": zod.number().min(updateProductBodyCaloriesMin).optional(),
   "protein": zod.number().min(updateProductBodyProteinMin).optional(),
@@ -456,6 +464,7 @@ export const UpdateProductResponse = zod.object({
   "price": zod.number(),
   "currency": zod.string(),
   "imageUrl": zod.string().nullish(),
+  "servingSize": zod.string(),
   "dietaryTags": zod.array(zod.string()),
   "calories": zod.number(),
   "protein": zod.number(),

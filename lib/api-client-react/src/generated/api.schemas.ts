@@ -18,6 +18,7 @@ export interface Product {
   currency: string;
   /** @nullable */
   imageUrl?: string | null;
+  servingSize: string;
   dietaryTags: string[];
   calories: number;
   protein: number;
@@ -42,6 +43,8 @@ export interface ProductInput {
   currency: string;
   /** @nullable */
   imageUrl?: string | null;
+  /** @minLength 1 */
+  servingSize: string;
   dietaryTags: string[];
   /** @minimum 0 */
   calories: number;
@@ -71,6 +74,8 @@ export interface ProductUpdate {
   currency?: string;
   /** @nullable */
   imageUrl?: string | null;
+  /** @minLength 1 */
+  servingSize?: string;
   dietaryTags?: string[];
   /** @minimum 0 */
   calories?: number;
@@ -112,6 +117,7 @@ export interface Recipe {
   dietType: string;
   goal: string;
   prepMinutes: number;
+  servings: number;
   calories: number;
   protein: number;
   carbs: number;

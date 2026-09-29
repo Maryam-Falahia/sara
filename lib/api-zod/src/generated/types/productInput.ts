@@ -21,6 +21,8 @@ export interface ProductInput {
   currency: string;
   /** @nullable */
   imageUrl?: string | null;
+  /** @minLength 1 */
+  servingSize: string;
   dietaryTags: string[];
   /** @minimum 0 */
   calories: number;

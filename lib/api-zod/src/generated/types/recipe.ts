@@ -20,6 +20,7 @@ export interface Recipe {
   dietType: string;
   goal: string;
   prepMinutes: number;
+  servings: number;
   calories: number;
   protein: number;
   carbs: number;
