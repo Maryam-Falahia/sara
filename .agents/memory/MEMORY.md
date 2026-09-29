@@ -1,1 +1,2 @@
 - [Verified Nourish content](verified-nourish-content.md) — reject sample/unverified catalog facts; keep recipe-only ingredients unlinked.
+- [Secure Nourish admin bootstrap](secure-nourish-admin.md) — grant admin only for an exact, Clerk-verified email; do not trust client input or assumed session claims.

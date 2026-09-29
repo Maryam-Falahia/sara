@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { getAuth } from "@clerk/express";
+import { clerkClient } from "@clerk/express";
 import { eq } from "drizzle-orm";
 import {
   GetProfileResponse,
@@ -31,23 +31,29 @@ router.get("/profile", async (req, res): Promise<void> => {
   const userId = requireUserId(req, res);
   if (!userId) return;
   const profile = await ensureProfile(userId);
-  const sessionClaims = getAuth(req).sessionClaims as { email?: unknown } | null;
-  const sessionEmail = typeof sessionClaims?.email === "string" ? sessionClaims.email.trim() : "";
   const configuredAdminEmail = process.env.NOURISH_ADMIN_EMAIL?.trim().toLowerCase();
 
-  if (
-    configuredAdminEmail &&
-    sessionEmail &&
-    sessionEmail.toLowerCase() === configuredAdminEmail &&
-    profile.role !== "admin"
-  ) {
-    const [updatedProfile] = await db
-      .update(profilesTable)
-      .set({ role: "admin", email: sessionEmail, updatedAt: new Date() })
-      .where(eq(profilesTable.userId, userId))
-      .returning();
-    res.json(GetProfileResponse.parse(updatedProfile ?? profile));
-    return;
+  if (configuredAdminEmail && profile.role !== "admin") {
+    const clerkUser = await clerkClient.users.getUser(userId);
+    const verifiedAdminEmail = clerkUser.emailAddresses.find(
+      (address) =>
+        address.emailAddress.trim().toLowerCase() === configuredAdminEmail &&
+        address.verification?.status === "verified",
+    );
+
+    if (verifiedAdminEmail) {
+      const [updatedProfile] = await db
+        .update(profilesTable)
+        .set({
+          role: "admin",
+          email: verifiedAdminEmail.emailAddress,
+          updatedAt: new Date(),
+        })
+        .where(eq(profilesTable.userId, userId))
+        .returning();
+      res.json(GetProfileResponse.parse(updatedProfile ?? profile));
+      return;
+    }
   }
 
   res.json(GetProfileResponse.parse(profile));
