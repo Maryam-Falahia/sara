@@ -22,7 +22,7 @@ timeoutMs = 20000
 [userenv]
 
 [userenv.shared]
-NOURISH_ADMIN_EMAIL = "saran@healthy.com"
+NOURISH_ADMIN_EMAIL = "memefalahia@gmail.com"
 
 [nix]
 channel = "stable-25_05"
