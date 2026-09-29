@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
-import { ClerkProvider, Show, SignIn, SignUp, useClerk, useUser } from '@clerk/react';
+import { ClerkProvider, SignIn, SignUp, useClerk, useUser } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
 import {
@@ -28,7 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import brandLogo from '@assets/image_1790704888487.png';
-import { Link, Redirect, Route, Router as WouterRouter, Switch, useLocation, useParams } from 'wouter';
+import { Link, Route, Router as WouterRouter, Switch, useLocation, useParams } from 'wouter';
 
 const queryClient = new QueryClient();
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -648,11 +648,7 @@ function BrandedAuth({ mode }: { mode: 'sign-in' | 'sign-up' }) {
 
 function AppRouter() {
   const [location] = useLocation();
-  return <ErrorBoundary resetKey={location}><Switch><Route path="/" component={HomeRedirect} /><Route path="/recipes" component={RecipesPage} /><Route path="/recipes/:id" component={RecipeDetail} /><Route path="/consultations" component={Consultations} /><Route path="/account" component={Account} /><Route path="/orders" component={Orders} /><Route path="/admin" component={Admin} /><Route path="/sign-in/*?" component={() => <BrandedAuth mode="sign-in" />} /><Route path="/sign-up/*?" component={() => <BrandedAuth mode="sign-up" />} /><Route component={NotFound} /></Switch></ErrorBoundary>;
-}
-
-function HomeRedirect() {
-  return <><Show when="signed-in"><Redirect to="/account" /></Show><Show when="signed-out"><Home /></Show></>;
+  return <ErrorBoundary resetKey={location}><Switch><Route path="/" component={Home} /><Route path="/recipes" component={RecipesPage} /><Route path="/recipes/:id" component={RecipeDetail} /><Route path="/consultations" component={Consultations} /><Route path="/account" component={Account} /><Route path="/orders" component={Orders} /><Route path="/admin" component={Admin} /><Route path="/sign-in/*?" component={() => <BrandedAuth mode="sign-in" />} /><Route path="/sign-up/*?" component={() => <BrandedAuth mode="sign-up" />} /><Route component={NotFound} /></Switch></ErrorBoundary>;
 }
 
 function AuthSessionSync() {
