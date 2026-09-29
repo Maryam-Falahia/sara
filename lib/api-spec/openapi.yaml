@@ -1,22 +1,25 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
+  # Do not change the title; generated import paths depend on it.
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Nourish Hub API
 servers:
   - url: /api
-    description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: products
+  - name: recipes
+  - name: profile
+  - name: consultations
+  - name: orders
+  - name: admin
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +27,554 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: Browse active store products
+      parameters:
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: dietaryTag
+          schema: { type: string, enum: [vegan, low-carb, gluten-free] }
+        - in: query
+          name: search
+          schema: { type: string }
+      responses:
+        "200":
+          description: Product catalog
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Product" }
+  /recipes:
+    get:
+      operationId: listRecipes
+      tags: [recipes]
+      summary: Search and filter recipes
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: dietType
+          schema: { type: string }
+        - in: query
+          name: goal
+          schema: { type: string }
+        - in: query
+          name: maxPrepMinutes
+          schema: { type: integer, minimum: 1 }
+        - in: query
+          name: contentType
+          schema: { type: string, enum: [written, video] }
+      responses:
+        "200":
+          description: Matching recipes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Recipe" }
+  /recipes/{id}:
+    get:
+      operationId: getRecipe
+      tags: [recipes]
+      summary: Read a recipe
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Recipe detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Recipe" }
+        "404": { description: Recipe not found }
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get the signed-in user's profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Profile" }
+        "401": { description: Sign in required }
+    patch:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update health goals and dietary preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfileUpdate" }
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Profile" }
+        "401": { description: Sign in required }
+  /consultations/slots:
+    get:
+      operationId: listConsultationSlots
+      tags: [consultations]
+      summary: List available nutritionist appointments
+      parameters:
+        - in: query
+          name: date
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Available appointment slots
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ConsultationSlot" }
+  /consultations/inquiries:
+    post:
+      operationId: createInquiry
+      tags: [consultations]
+      summary: Send a nutrition question to the team
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InquiryInput" }
+      responses:
+        "201":
+          description: Inquiry received
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Inquiry" }
+        "401": { description: Sign in required }
+  /consultations/bookings:
+    get:
+      operationId: listMyBookings
+      tags: [consultations]
+      summary: List the signed-in user's appointments
+      responses:
+        "200":
+          description: User appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Booking" }
+        "401": { description: Sign in required }
+    post:
+      operationId: bookConsultation
+      tags: [consultations]
+      summary: Book an available slot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookingInput" }
+      responses:
+        "201":
+          description: Appointment booked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        "409": { description: Slot is no longer available }
+        "401": { description: Sign in required }
+  /consultations/bookings/{id}/messages:
+    get:
+      operationId: listBookingMessages
+      tags: [consultations]
+      summary: Read messages for an appointment
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Appointment messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Message" }
+        "401": { description: Sign in required }
+    post:
+      operationId: sendBookingMessage
+      tags: [consultations]
+      summary: Send a message to a consultant
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MessageInput" }
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Message" }
+        "401": { description: Sign in required }
+  /orders:
+    get:
+      operationId: listMyOrders
+      tags: [orders]
+      summary: Track the signed-in user's orders
+      responses:
+        "200":
+          description: User orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Order" }
+        "401": { description: Sign in required }
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create an order reservation
+      description: Payment is not collected until a payment provider is configured.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrderInput" }
+      responses:
+        "201":
+          description: Order created with payment pending configuration
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "401": { description: Sign in required }
+  /admin/dashboard:
+    get:
+      operationId: getAdminDashboard
+      tags: [admin]
+      summary: Get store and consulting overview
+      responses:
+        "200":
+          description: Admin summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminDashboard" }
+        "403": { description: Admin role required }
+  /admin/products:
+    post:
+      operationId: createProduct
+      tags: [admin]
+      summary: Add a store product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "201":
+          description: Product created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "403": { description: Admin role required }
+  /admin/products/{id}:
+    patch:
+      operationId: updateProduct
+      tags: [admin]
+      summary: Update a product or stock quantity
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductUpdate" }
+      responses:
+        "200":
+          description: Product updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "403": { description: Admin role required }
+  /admin/orders:
+    get:
+      operationId: listAdminOrders
+      tags: [admin]
+      summary: List orders for fulfillment
+      responses:
+        "200":
+          description: Store orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Order" }
+        "403": { description: Admin role required }
+  /admin/orders/{id}:
+    patch:
+      operationId: updateOrderStatus
+      tags: [admin]
+      summary: Update order fulfillment status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OrderStatusUpdate" }
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "403": { description: Admin role required }
 components:
   schemas:
     HealthStatus:
       type: object
       properties:
-        status:
-          type: string
-      required:
-        - status
-
+        status: { type: string }
+      required: [status]
+    Product:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        category: { type: string }
+        description: { type: string }
+        price: { type: number }
+        currency: { type: string }
+        imageUrl: { type: ["string", "null"] }
+        dietaryTags:
+          type: array
+          items: { type: string }
+        calories: { type: number }
+        protein: { type: number }
+        carbs: { type: number }
+        fat: { type: number }
+        stock: { type: integer }
+        active: { type: boolean }
+      required: [id, name, category, description, price, currency, dietaryTags, calories, protein, carbs, fat, stock, active]
+    ProductInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        category: { type: string, minLength: 1 }
+        description: { type: string }
+        price: { type: number, minimum: 0 }
+        currency: { type: string, minLength: 3, maxLength: 3 }
+        imageUrl: { type: ["string", "null"] }
+        dietaryTags:
+          type: array
+          items: { type: string }
+        calories: { type: number, minimum: 0 }
+        protein: { type: number, minimum: 0 }
+        carbs: { type: number, minimum: 0 }
+        fat: { type: number, minimum: 0 }
+        stock: { type: integer, minimum: 0 }
+        active: { type: boolean }
+      required: [name, category, description, price, currency, dietaryTags, calories, protein, carbs, fat, stock, active]
+    ProductUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        category: { type: string, minLength: 1 }
+        description: { type: string }
+        price: { type: number, minimum: 0 }
+        currency: { type: string, minLength: 3, maxLength: 3 }
+        imageUrl: { type: ["string", "null"] }
+        dietaryTags:
+          type: array
+          items: { type: string }
+        calories: { type: number, minimum: 0 }
+        protein: { type: number, minimum: 0 }
+        carbs: { type: number, minimum: 0 }
+        fat: { type: number, minimum: 0 }
+        stock: { type: integer, minimum: 0 }
+        active: { type: boolean }
+    RecipeIngredient:
+      type: object
+      properties:
+        name: { type: string }
+        quantity: { type: string }
+        productId: { type: ["integer", "null"] }
+      required: [name, quantity]
+    Recipe:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        imageUrl: { type: ["string", "null"] }
+        videoUrl: { type: ["string", "null"] }
+        contentType: { type: string, enum: [written, video] }
+        dietType: { type: string }
+        goal: { type: string }
+        prepMinutes: { type: integer }
+        calories: { type: integer }
+        protein: { type: number }
+        carbs: { type: number }
+        fat: { type: number }
+        ingredients:
+          type: array
+          items: { $ref: "#/components/schemas/RecipeIngredient" }
+        steps:
+          type: array
+          items: { type: string }
+      required: [id, title, description, contentType, dietType, goal, prepMinutes, calories, protein, carbs, fat, ingredients, steps]
+    Profile:
+      type: object
+      properties:
+        userId: { type: string }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [customer, consultant, admin] }
+        healthGoals:
+          type: array
+          items: { type: string }
+        dietaryPreferences:
+          type: array
+          items: { type: string }
+        preferredLanguage: { type: string, enum: [en, ar] }
+      required: [userId, name, email, role, healthGoals, dietaryPreferences, preferredLanguage]
+    ProfileUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        healthGoals:
+          type: array
+          items: { type: string }
+        dietaryPreferences:
+          type: array
+          items: { type: string }
+        preferredLanguage: { type: string, enum: [en, ar] }
+    ConsultationSlot:
+      type: object
+      properties:
+        id: { type: integer }
+        startsAt: { type: string, format: date-time }
+        consultantName: { type: string }
+        available: { type: boolean }
+      required: [id, startsAt, consultantName, available]
+    InquiryInput:
+      type: object
+      properties:
+        question: { type: string, minLength: 10 }
+        topic: { type: string }
+      required: [question, topic]
+    Inquiry:
+      type: object
+      properties:
+        id: { type: integer }
+        question: { type: string }
+        topic: { type: string }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, question, topic, status, createdAt]
+    BookingInput:
+      type: object
+      properties:
+        slotId: { type: integer }
+        note: { type: string }
+      required: [slotId]
+    Booking:
+      type: object
+      properties:
+        id: { type: integer }
+        slotId: { type: integer }
+        startsAt: { type: string, format: date-time }
+        consultantName: { type: string }
+        status: { type: string }
+        note: { type: ["string", "null"] }
+      required: [id, slotId, startsAt, consultantName, status]
+    MessageInput:
+      type: object
+      properties:
+        text: { type: string, minLength: 1 }
+      required: [text]
+    Message:
+      type: object
+      properties:
+        id: { type: integer }
+        bookingId: { type: integer }
+        senderRole: { type: string, enum: [customer, consultant] }
+        text: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, bookingId, senderRole, text, createdAt]
+    OrderLineInput:
+      type: object
+      properties:
+        productId: { type: integer }
+        quantity: { type: integer, minimum: 1 }
+      required: [productId, quantity]
+    OrderInput:
+      type: object
+      properties:
+        customerName: { type: string, minLength: 1 }
+        phone: { type: string, minLength: 5 }
+        shippingAddress: { type: string, minLength: 8 }
+        items:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/OrderLineInput" }
+      required: [customerName, phone, shippingAddress, items]
+    OrderLine:
+      type: object
+      properties:
+        productId: { type: integer }
+        name: { type: string }
+        quantity: { type: integer }
+        unitPrice: { type: number }
+      required: [productId, name, quantity, unitPrice]
+    Order:
+      type: object
+      properties:
+        id: { type: integer }
+        status: { type: string }
+        paymentStatus: { type: string, enum: [not_configured, pending, paid, failed] }
+        total: { type: number }
+        currency: { type: string }
+        customerName: { type: string }
+        phone: { type: string }
+        shippingAddress: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/OrderLine" }
+        createdAt: { type: string, format: date-time }
+      required: [id, status, paymentStatus, total, currency, customerName, phone, shippingAddress, items, createdAt]
+    OrderStatusUpdate:
+      type: object
+      properties:
+        status: { type: string, enum: [pending_payment, confirmed, preparing, shipped, delivered, cancelled] }
+      required: [status]
+    AdminDashboard:
+      type: object
+      properties:
+        activeProducts: { type: integer }
+        lowStockProducts: { type: integer }
+        openOrders: { type: integer }
+        openInquiries: { type: integer }
+        upcomingBookings: { type: integer }
+        recentOrders:
+          type: array
+          items: { $ref: "#/components/schemas/Order" }
+      required: [activeProducts, lowStockProducts, openOrders, openInquiries, upcomingBookings, recentOrders]
